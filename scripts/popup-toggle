@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+controller="$HOME/.local/bin/$1"
+
+if [[ -x "$controller" ]]; then
+    exec "$controller"
+else
+    notify-send "Controller missing" "$1"
+fi

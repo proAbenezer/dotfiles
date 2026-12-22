@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+
+HOTSPOT="Hotspot"
+SSID="ProAbenezer"
+WIFI="wlan0"
+
+active() {
+    nmcli -t -f NAME connection show --active | grep -Fxq "$HOTSPOT"
+}
+
+while true; do
+    if active; then
+        status="ON"
+    else
+        status="OFF"
+    fi
+
+    choice=$(printf '%s\n' \
+        "Status: $status" \
+        "Enable hotspot" \
+        "Disable hotspot" \
+        "Back" |
+        rofi -dmenu -i -p "Hotspot") || exit 0
+
+    case "$choice" in
+        "Enable hotspot")
+            if ! nmcli connection show "$HOTSPOT" >/dev/null 2>&1; then
+                password=$(rofi -dmenu -password -p "New hotspot password (8+ chars)") || continue
+
+                if [[ ${#password} -lt 8 ]]; then
+                    notify-send "Hotspot" "Password must contain at least 8 characters"
+                    continue
+                fi
+
+                nmcli connection add \
+                    type wifi \
+                    ifname "$WIFI" \
+                    con-name "$HOTSPOT" \
+                    ssid "$SSID" \
+                    wifi.mode ap \
+                    wifi.band bg \
+                    wifi-sec.key-mgmt wpa-psk \
+                    wifi-sec.psk "$password" \
+                    ipv4.method shared \
+                    ipv6.method disabled || {
+                        notify-send "Hotspot" "Could not create profile"
+                        continue
+                    }
+            fi
+
+            nmcli radio wifi on
+            if nmcli connection up "$HOTSPOT"; then
+                notify-send "Hotspot" "Hotspot enabled: $SSID"
+            else
+                notify-send "Hotspot" "Could not enable hotspot"
+            fi
+            ;;
+        "Disable hotspot")
+            nmcli connection down "$HOTSPOT" &&
+                notify-send "Hotspot" "Hotspot disabled"
+            ;;
+        "Back"|"")
+            exit 0
+            ;;
+    esac
+done

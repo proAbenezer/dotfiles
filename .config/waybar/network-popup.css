@@ -1,0 +1,110 @@
+window.network-popup {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border: 1px solid #45475a;
+    border-radius: 16px;
+}
+
+.network-popup label {
+    color: #cdd6f4;
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 12px;
+}
+
+.network-popup .main-title {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.network-popup .section-title {
+    color: #a6adc8;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.network-popup .item-title {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.network-popup .muted {
+    color: #9399b2;
+    font-size: 10px;
+}
+
+.network-popup .connected {
+    color: #a6e3a1;
+    font-size: 10px;
+}
+
+.network-popup .signal-icon {
+    color: #89b4fa;
+    font-size: 15px;
+}
+
+.network-popup .error {
+    color: #f38ba8;
+    font-size: 10px;
+}
+
+.network-popup .card {
+    background: #313244;
+    border: 1px solid #45475a;
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.network-popup .network-row {
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    padding: 9px;
+}
+
+.network-popup .network-row:hover {
+    background: #313244;
+}
+
+.network-popup .small-button {
+    background: #313244;
+    color: #89b4fa;
+    border: 0;
+    border-radius: 8px;
+    padding: 4px 10px;
+}
+
+.network-popup .settings-button {
+    background: #313244;
+    color: #cdd6f4;
+    border: 1px solid #45475a;
+    border-radius: 9px;
+    padding: 9px;
+}
+
+.network-popup switch {
+    min-width: 40px;
+    min-height: 22px;
+}
+
+.network-popup switch slider {
+    background: #585b70;
+    border-radius: 20px;
+}
+
+.network-popup switch:checked slider {
+    background: #a6e3a1;
+}
+
+.network-popup entry {
+    background: #313244;
+    color: #cdd6f4;
+    border: 1px solid #585b70;
+    border-radius: 8px;
+    padding: 8px;
+}
+
+.network-popup button:focus {
+    outline: none;
+    box-shadow: none;
+}

@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+
+set -u
+
+menu() {
+    printf '%s\n' "$@" | rofi -dmenu -i -p "Wi-Fi"
+}
+
+while true; do
+    choice=$(menu "Connect to network" "Disconnect Wi-Fi" "Enable Wi-Fi" "Disable Wi-Fi" "Back") || exit 0
+
+    case "$choice" in
+        "Connect to network")
+            nmcli radio wifi on
+            sleep 1
+
+            mapfile -t networks < <(
+                nmcli -t -f SSID,SECURITY,SIGNAL device wifi list --rescan yes |
+                awk -F: 'NF >= 3 && $1 != "" { print $1 " [" $2 ", " $3 "%]" }' |
+                sort -u
+            )
+
+            [[ ${#networks[@]} -gt 0 ]] || {
+                notify-send "Wi-Fi" "No networks found"
+                continue
+            }
+
+            selected=$(printf '%s\n' "${networks[@]}" | rofi -dmenu -i -p "Choose network") || continue
+            ssid="${selected%% \[*}"
+
+            if nmcli connection up "$ssid" 2>/dev/null; then
+                notify-send "Wi-Fi" "Connected to $ssid"
+            else
+                password=$(rofi -dmenu -password -p "Password for $ssid") || continue
+                if nmcli device wifi connect "$ssid" password "$password" ifname wlan0; then
+                    notify-send "Wi-Fi" "Connected to $ssid"
+                else
+                    notify-send "Wi-Fi" "Connection failed"
+                fi
+            fi
+            ;;
+        "Disconnect Wi-Fi")
+            nmcli device disconnect wlan0
+            ;;
+        "Enable Wi-Fi")
+            nmcli radio wifi on
+            ;;
+        "Disable Wi-Fi")
+            nmcli radio wifi off
+            ;;
+        "Back"|"")
+            exit 0
+            ;;
+    esac
+done

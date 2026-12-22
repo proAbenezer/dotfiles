@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+
+while true; do
+    powered=$(bluetoothctl show | grep -q "Powered: yes" && echo ON || echo OFF)
+
+    choice=$(printf '%s\n' \
+        "Bluetooth: $powered" \
+        "Enable Bluetooth" \
+        "Disable Bluetooth" \
+        "Scan for devices" \
+        "Manage paired devices" \
+        "Back" |
+        rofi -dmenu -i -p "Bluetooth") || exit 0
+
+    case "$choice" in
+        "Enable Bluetooth")
+            bluetoothctl power on
+            ;;
+        "Disable Bluetooth")
+            bluetoothctl power off
+            ;;
+        "Scan for devices")
+            bluetoothctl power on
+            bluetoothctl --timeout 10 scan on >/dev/null 2>&1 &
+            sleep 3
+
+            mapfile -t devices < <(
+                bluetoothctl devices | sed 's/^Device //'
+            )
+
+            if [[ ${#devices[@]} -eq 0 ]]; then
+                notify-send "Bluetooth" "No devices discovered"
+                continue
+            fi
+
+            selected=$(printf '%s\n' "${devices[@]}" | rofi -dmenu -i -p "Devices") || continue
+            mac="${selected%% *}"
+
+            action=$(printf '%s\n' "Connect" "Pair" "Trust" | rofi -dmenu -i -p "$selected") || continue
+
+            case "$action" in
+                Connect) bluetoothctl connect "$mac" ;;
+                Pair) bluetoothctl pair "$mac" ;;
+                Trust) bluetoothctl trust "$mac" ;;
+            esac
+            ;;
+        "Manage paired devices")
+            mapfile -t devices < <(
+                bluetoothctl paired-devices | sed 's/^Device //'
+            )
+
+            if [[ ${#devices[@]} -eq 0 ]]; then
+                notify-send "Bluetooth" "No paired devices"
+                continue
+            fi
+
+            selected=$(printf '%s\n' "${devices[@]}" | rofi -dmenu -i -p "Paired devices") || continue
+            mac="${selected%% *}"
+
+            action=$(printf '%s\n' "Connect" "Disconnect" "Remove pairing" | rofi -dmenu -i -p "$selected") || continue
+
+            case "$action" in
+                Connect) bluetoothctl connect "$mac" ;;
+                Disconnect) bluetoothctl disconnect "$mac" ;;
+                "Remove pairing") bluetoothctl remove "$mac" ;;
+            esac
+            ;;
+        "Back"|"")
+            exit 0
+            ;;
+    esac
+done

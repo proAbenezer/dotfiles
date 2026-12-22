@@ -1,0 +1,161 @@
+{
+    "layer": "top",
+    "position": "top",
+    "height": 44,
+    "margin-top": 0,
+    "margin-left": 10,
+    "margin-right": 10,
+    "spacing": 0,
+    "modules-left": [
+        "custom/omarchy",
+        "hyprland/workspaces",
+        "mpris"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "custom/updates",
+        "custom/weather",
+        "group/hardware",
+        "group/connectivity",
+        "pulseaudio",
+        "battery",
+        "custom/power"
+    ],
+    "hyprland/workspaces": {
+        "format": "{name}",
+        "on-click": "activate",
+        "all-outputs": true,
+        "persistent-workspaces": {
+            "1": [],
+            "2": [],
+            "3": [],
+            "4": []
+        }
+    },
+    "clock": {
+        "format": "\udb85\udc42 {:%I:%M %p}",
+        "format-alt": "\udb83\ude17 {:%A, %B %d}",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+    },
+    "custom/weather": {
+        "format": "\udb81\udd90 {}\u00b0C",
+        "interval": 3600,
+        "exec": "curl -fsS 'wttr.in/?format=%t' | grep -oE '[0-9]+' | head -n1",
+        "on-click": "xdg-open 'https://wttr.in/'"
+    },
+    "group/connectivity": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 300,
+            "children-class": "connectivity-item",
+            "transition-left-to-right": false
+        },
+        "modules": [
+            "network",
+            "custom/wifi",
+            "custom/hotspot"
+        ]
+    },
+    "group/hardware": {
+        "orientation": "inherit",
+        "drawer": {
+            "transition-duration": 500,
+            "children-class": "hw-item",
+            "transition-left-to-right": false
+        },
+        "modules": [
+            "cpu",
+            "bluetooth"
+        ]
+    },
+    "cpu": {
+        "format": "\udb80\udf5b",
+        "on-click": "kitty -e btop"
+    },
+    "bluetooth": {
+        "format": "\uf294",
+        "format-connected": "\udb80\udcb1",
+        "on-click": "~/.local/bin/popup-toggle bluetooth-controller"
+    },
+    "mpris": {
+        "format": "{player_icon} {title}",
+        "player-icons": {
+            "default": "\udb81\udf5a"
+        },
+        "max-length": 20
+    },
+    "network": {
+        "interval": 5,
+        "format-wifi": "\uf1eb ",
+        "format-ethernet": "\udb80\ude00 ",
+        "format-disconnected": "\udb81\uddaa ",
+        "format-disabled": "\udb81\uddaa ",
+        "tooltip-format-wifi": "{essid}\nSignal: {signalStrength}%\nIP: {ipaddr}",
+        "tooltip-format-ethernet": "Ethernet\nIP: {ipaddr}",
+        "tooltip-format-disconnected": "Not connected",
+        "tooltip-format-disabled": "Wi-Fi disabled",
+        "on-click": "~/.local/bin/popup-toggle wifi-controller"
+    },
+    "custom/hotspot": {
+        "format": "\udb80\udc03",
+        "tooltip-format": "Hotspot settings",
+        "on-click": "~/.local/bin/popup-toggle hotspot-controller"
+    },
+    "custom/updates": {
+        "format": "\udb82\udfaf {}",
+        "exec": "checkupdates | wc -l",
+        "on-click": "kitty -e sudo pacman -Syu",
+        "interval": 3600
+    },
+    "custom/omarchy": {
+        "format": " \udb82\udcc7 ",
+        "on-click": "rofi -show drun"
+    },
+    "pulseaudio": {
+        "format": "{icon} {volume}%",
+        "format-muted": "\udb81\udf5f Muted",
+        "format-icons": {
+            "default": [
+                "\udb81\udd7f",
+                "\udb81\udd80",
+                "\udb81\udd7e"
+            ]
+        },
+        "on-click": "pavucontrol"
+    },
+    "battery": {
+        "interval": 5,
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon} {capacity}%",
+        "format-charging": "\udb85\udc0b {icon} {capacity}%",
+        "format-plugged": "\uf1e6 {icon} {capacity}%",
+        "format-icons": [
+            "\udb80\udc7a",
+            "\udb80\udc7b",
+            "\udb80\udc7c",
+            "\udb80\udc7d",
+            "\udb80\udc7e",
+            "\udb80\udc7f",
+            "\udb80\udc80",
+            "\udb80\udc81",
+            "\udb80\udc82",
+            "\udb80\udc79"
+        ]
+    },
+    "custom/power": {
+        "format": "\udb81\udc25",
+        "on-click": "~/.config/waybar/power-menu.sh"
+    },
+    "custom/wifi": {
+        "format": "\uf1eb",
+        "exec": "printf ''",
+        "interval": "once",
+        "tooltip": "Wi-Fi settings",
+        "on-click": "~/.local/bin/popup-toggle wifi-controller"
+    }
+}

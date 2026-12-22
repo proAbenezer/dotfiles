@@ -1,0 +1,11 @@
+
+
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+GEOMETRY=$(slurp -d) || exit 0
+
+grim -g "$GEOMETRY" - | wl-copy --type image/png
+
+notify-send "Screenshot copied" "Selected area is now in your clipboard."
