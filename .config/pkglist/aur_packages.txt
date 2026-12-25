@@ -1,12 +1,9 @@
-mecab-git
-mecab-git-debug
-mecab-ipadic
+bruno
+claude-code
 memento
-memento-debug
-nexus-nm
-nexus-nm-debug
-python-imageio-ffmpeg
-python-screeninfo
+python-pywal16
+ttf-wps-fonts
 waypaper
+wps-office
 yay
 yay-debug

@@ -1,0 +1,95 @@
+
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+REPO="$HOME/Projects/dotfiles"
+LOG_DIR="$HOME/.local/state/dotfiles-backup"
+LOG_FILE="$LOG_DIR/backup.log"
+
+mkdir -p "$LOG_DIR"
+exec >> "$LOG_FILE" 2>&1
+
+exec 9>"$LOG_DIR/backup.lock"
+flock -n 9 || exit 0
+
+echo
+echo "===== Backup started: $(date) ====="
+
+if [[ ! -d "$REPO/.git" ]]; then
+    echo "ERROR: Dotfiles repository not found."
+    exit 1
+fi
+
+copy_file() {
+    local source="$1"
+    local destination="$2"
+
+    if [[ -f "$source" ]]; then
+        mkdir -p "$(dirname "$destination")"
+        cp -p "$source" "$destination"
+    fi
+}
+
+copy_tree() {
+    local source="$1"
+    local destination="$2"
+
+    [[ -d "$source" ]] || return 0
+
+    while IFS= read -r -d '' file; do
+        local relative="${file#"$source"/}"
+        mkdir -p "$destination/$(dirname "$relative")"
+        cp -p "$file" "$destination/$relative"
+    done < <(
+        find "$source" \
+            -type d -name .git -prune -o \
+            -type f \
+            ! -name '*.bak' \
+            ! -name '*.backup' \
+            ! -name '*.before-*' \
+            ! -name '*.debug' \
+            ! -name '*.log' \
+            ! -name '*.swp' \
+            ! -name '*.swo' \
+            ! -name '.env' \
+            ! -name '.env.*' \
+            -print0
+    )
+}
+
+# Desktop and application configurations
+copy_tree "$HOME/.config/nvim"   "$REPO/.config/nvim"
+copy_tree "$HOME/.config/hypr"   "$REPO/.config/hypr"
+copy_tree "$HOME/.config/waybar" "$REPO/.config/waybar"
+copy_tree "$HOME/.config/kitty"  "$REPO/.config/kitty"
+
+# Shell and terminal configurations
+copy_file "$HOME/.zshrc"     "$REPO/.zshrc"
+copy_file "$HOME/.bashrc"    "$REPO/.bashrc"
+copy_file "$HOME/.tmux.conf" "$REPO/.tmux.conf"
+
+# Personal command-line scripts
+copy_tree "$HOME/.local/bin" "$REPO/scripts"
+
+# Explicitly installed package manifests
+pacman -Qqen | sort -u > "$REPO/.config/pkglist/pacman_packages.txt"
+pacman -Qqem | sort -u > "$REPO/.config/pkglist/aur_packages.txt"
+
+cd "$REPO"
+
+git add -A
+
+if git diff --cached --quiet; then
+    echo "No changes detected. Nothing to commit."
+    exit 0
+fi
+
+echo "Changes to back up:"
+git diff --cached --stat
+
+git commit -m "chore: automated system configuration backup"
+
+git push -u origin "$(git branch --show-current)"
+
+echo "===== Backup completed: $(date) ====="
+

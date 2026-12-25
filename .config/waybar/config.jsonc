@@ -54,7 +54,6 @@
         },
         "modules": [
             "network",
-            "custom/wifi",
             "custom/hotspot"
         ]
     },

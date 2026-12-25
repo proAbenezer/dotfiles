@@ -23,3 +23,15 @@ Thumbs.db
 
 # Runtime data
 .cache/
+
+# Credentials and private keys
+.ssh/
+.gnupg/
+*.pem
+*.key
+id_*
+
+# Local application secrets
+.env
+.env.*
+!.env.example
