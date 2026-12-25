@@ -35,3 +35,8 @@ id_*
 .env
 .env.*
 !.env.example
+
+# Additional backup patterns
+*.bak*
+*.backup*
+*.fresh-backup
