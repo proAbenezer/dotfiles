@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 
+set -u
+
 HOTSPOT="Hotspot"
 SSID="ProAbenezer"
-WIFI="wlan0"
+
+WIFI=$(nmcli -t -f DEVICE,TYPE device status |
+    awk -F: '$2 == "wifi" && $1 !~ /p2p/ {print $1; exit}')
 
 active() {
-    nmcli -t -f NAME connection show --active | grep -Fxq "$HOTSPOT"
+    nmcli -t -f NAME connection show --active |
+        grep -Fxq "$HOTSPOT"
 }
 
 while true; do
@@ -24,6 +29,11 @@ while true; do
 
     case "$choice" in
         "Enable hotspot")
+            if [[ -z "$WIFI" ]]; then
+                notify-send "Hotspot" "No wireless interface found"
+                continue
+            fi
+
             if ! nmcli connection show "$HOTSPOT" >/dev/null 2>&1; then
                 password=$(rofi -dmenu -password -p "New hotspot password (8+ chars)") || continue
 
@@ -49,18 +59,23 @@ while true; do
             fi
 
             nmcli radio wifi on
+
             if nmcli connection up "$HOTSPOT"; then
                 notify-send "Hotspot" "Hotspot enabled: $SSID"
             else
                 notify-send "Hotspot" "Could not enable hotspot"
             fi
             ;;
+
         "Disable hotspot")
-            nmcli connection down "$HOTSPOT" &&
+            if nmcli connection down "$HOTSPOT"; then
                 notify-send "Hotspot" "Hotspot disabled"
+            fi
             ;;
+
         "Back"|"")
             exit 0
             ;;
     esac
 done
+

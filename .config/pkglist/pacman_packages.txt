@@ -33,6 +33,7 @@ iwd
 kitty
 lazygit
 less
+libreoffice-fresh
 libva-intel-driver
 libvpl
 linux
